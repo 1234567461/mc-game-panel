@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MC Game Panel · Demo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">Independent Game Server Panel</p>
+      <h1>MC Game Panel</h1>
+      <p class="sub">Minecraft 及其他专用游戏服务器管理面板：实例生命周期、节点、容器隔离、控制台、文件、备份与监控。</p>
+    </div>
+    <nav>
+      <a href="#instances">实例</a>
+      <a href="#nodes">节点</a>
+      <a href="#console">控制台</a>
+      <a href="#security">安全边界</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero grid">
+      <article class="card span2">
+        <h2>面板定位</h2>
+        <p>面板不复制账号体系。用户身份、组织和令牌校验由外部云平台提供；面板负责游戏实例、节点守护进程、资源限额、游戏控制台、文件管理、备份、计划任务和实例级权限。</p>
+        <div class="chips">
+          <span>单机轻量模式</span><span>多节点 Docker 分发</span><span>CPU / 内存 / 磁盘限额</span><span>WebSocket 实时日志</span><span>Web Shell / NoVNC / SSH</span>
+        </div>
+      </article>
+      <article class="card">
+        <h3>Demo 说明</h3>
+        <ul class="status-list">
+          <li><b>页面类型：</b>静态原型，不启动真实游戏进程</li>
+          <li><b>节点宿主：</b>容器、VM、裸金属由平台分配</li>
+          <li><b>后续接入：</b>面板 API、节点守护进程、控制台流</li>
+        </ul>
+      </article>
+    </section>
+
+    <section id="instances" class="card">
+      <h2>游戏实例列表（示例）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>实例</th><th>类型</th><th>状态</th><th>资源规格</th><th>入口</th><th>终端</th></tr></thead>
+          <tbody>
+            <tr><td>survival-main</td><td>Paper MC 1.21</td><td><span class="badge online">Running</span></td><td>4C · 8G · 40G SSD</td><td>mc.example:25565</td><td>游戏控制台 / Web Shell</td></tr>
+            <tr><td>modded-lab</td><td>Forge Modpack</td><td><span class="badge stopped">Stopped</span></td><td>6C · 12G · 80G SSD</td><td>—</td><td>Web Shell / SSH</td></tr>
+            <tr><td>bedrock-test</td><td>Bedrock Dedicated</td><td><span class="badge online">Running</span></td><td>2C · 4G · 20G SSD</td><td>mc.example:19132 UDP</td><td>游戏控制台</td></tr>
+            <tr><td>windows-game</td><td>Windows Dedicated Server</td><td><span class="badge pending">Provisioning</span></td><td>8C · 16G · 120G SSD</td><td>待分配</td><td>NoVNC / SSH</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="nodes" class="grid">
+      <article class="card">
+        <h2>节点守护进程职责</h2>
+        <ul class="check-list">
+          <li>管理本机容器或原生游戏进程生命周期</li>
+          <li>执行 CPU、内存、磁盘、进程数和网络限额</li>
+          <li>采集实例 CPU、内存、磁盘、网络与在线人数指标</li>
+          <li>上报心跳、实例状态、日志事件和备份任务结果</li>
+          <li>面板离线时继续监督已运行的游戏容器</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h2>承载环境选择</h2>
+        <div class="resource-list">
+          <div class="resource"><b>Container</b><span>默认隔离方式；适合常规 MC 服务端、插件服和轻量游戏后端。</span></div>
+          <div class="resource"><b>Virtual Machine</b><span>需要独立内核、Windows 服务端或更强隔离时使用。</span></div>
+          <div class="resource"><b>Bare Metal</b><span>高主频、独占硬件、大磁盘或不接受虚拟化损耗的游戏服。</span></div>
+        </div>
+      </article>
+    </section>
+
+    <section id="console" class="card">
+      <h2>控制台与终端区分</h2>
+      <div class="app-grid">
+        <div class="app"><b>游戏控制台</b><p>向游戏服务端进程标准输入发送命令，展示服务端日志、TPS/MSPT 和在线状态；不等同于宿主机 shell。</p></div>
+        <div class="app"><b>Web Shell</b><p>Linux PTY + WebSocket，用于排障和文件操作；命令限制在实例授权目录内。</p></div>
+        <div class="app"><b>NoVNC / Web VNC</b><p>VM 图形桌面代理；浏览器通过 WebSocket 访问，不直接暴露无密码裸 VNC。</p></div>
+        <div class="app"><b>SSH / SFTP</b><p>高级排障与文件传输入口；会话、密钥和权限由面板与平台审计记录。</p></div>
+      </div>
+      <pre class="terminal">[12:00:01] [Server thread/INFO]: Done (3.421s)! For help, type "help"
+[12:00:05] [Server thread/INFO]: Player Steve joined the game.
+[12:00:09] [Server thread/INFO]: TPS: 20.0 · MSPT: 4.82 · Online: 12/100
+&gt; say Demo console is read-only in this static preview.</pre>
+    </section>
+
+    <section id="security" class="grid">
+      <article class="card">
+        <h2>安全边界</h2>
+        <ul class="check-list">
+          <li>文件管理禁止逃逸实例工作目录</li>
+          <li>控制台命令只进入游戏进程标准输入</li>
+          <li>节点令牌按节点签发，可独立吊销</li>
+          <li>控制台短期签名令牌绑定实例和用户</li>
+          <li>API 按用户、组织、实例三级权限校验</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h2>性能设计要点</h2>
+        <ul class="check-list">
+          <li>控制台日志环形缓冲，历史日志落盘后按需读取</li>
+          <li>指标采样间隔可配置，避免高频轮询拖垮节点</li>
+          <li>备份异步队列执行，限制并发和大文件传输</li>
+          <li>调度前检查节点 CPU、内存、磁盘，拒绝超卖</li>
+          <li>节点重连后做状态对账，修正底层与数据库不一致</li>
+        </ul>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <span>Static Demo · 原型页面，不代表最终生产实现</span>
+    <a href="https://github.com/1234567461/mc-game-panel">GitHub Repository</a>
+  </footer>
+</body>
+</html>
